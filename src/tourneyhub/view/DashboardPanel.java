@@ -69,7 +69,7 @@ public class DashboardPanel extends JPanel {
 
     // ------------------------------------------------------------ hero
     private JComponent hero() {
-        RoundedPanel p = new RoundedPanel(new BorderLayout(), 26, new Color(0x5B3CF0)).gradient(new Color(0xE23C8B));
+        RoundedPanel p = new RoundedPanel(new BorderLayout(), 26, Theme.SIDEBAR);
         p.setBorder(BorderFactory.createEmptyBorder(26, 32, 26, 32));
         p.setPreferredSize(new Dimension(100, 130));
         p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
@@ -78,10 +78,10 @@ public class DashboardPanel extends JPanel {
         JPanel text = new JPanel();
         text.setOpaque(false);
         text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
-        text.add(Ui.label("Selamat datang di TourneyHub", new java.awt.Font(Theme.FAMILY, java.awt.Font.BOLD, 28), Color.WHITE));
+        text.add(Ui.label("Selamat datang di TourneyHub", new java.awt.Font(Theme.FAMILY, java.awt.Font.BOLD, 26), Color.WHITE));
         text.add(Box.createVerticalStrut(6));
-        text.add(Ui.label("Satu tempat untuk mengelola turnamen, tim, dan pendaftaran. Siap mulai musim kompetisi?",
-                Theme.BASE, new Color(0xFFE9F4)));
+        text.add(Ui.label("Pusat pengelolaan kompetisi futsal, tim peserta, dan pendaftaran dalam satu aplikasi.",
+                Theme.BASE, new Color(0xDCE5EA)));
         p.add(text, BorderLayout.CENTER);
         p.add(Ui.label(Validator.pretty(LocalDate.now()), Theme.H2, Color.WHITE), BorderLayout.EAST);
         return p;
@@ -100,9 +100,9 @@ public class DashboardPanel extends JPanel {
             if ("Dibuka".equals(tournaments.statusOf(t))) open++;
         }
         row.add(statCard("Total Turnamen", String.valueOf(tournaments.findAll().size()), Theme.ACCENT));
-        row.add(statCard("Turnamen Dibuka", String.valueOf(open), Theme.ACCENT_2));
-        row.add(statCard("Tim Terdaftar", String.valueOf(teams.findAll().size()), Theme.PINK));
-        row.add(statCard("Pemasukan (Lunas)", Validator.rupiah(registrations.totalRevenue()), Theme.WARN));
+        row.add(statCard("Turnamen Dibuka", String.valueOf(open), Theme.ACCENT));
+        row.add(statCard("Tim Terdaftar", String.valueOf(teams.findAll().size()), Theme.SIDEBAR));
+        row.add(statCard("Pemasukan (Pembayaran Lunas)", Validator.rupiah(registrations.totalRevenue()), Theme.WARN));
         return row;
     }
 
@@ -184,7 +184,7 @@ public class DashboardPanel extends JPanel {
             int h = 8, y = (getHeight() - h) / 2;
             g2.setColor(Theme.CARD_ALT);
             g2.fillRoundRect(0, y, getWidth(), h, h, h);
-            Color c = ratio >= 1 ? Theme.DANGER : ratio >= 0.75 ? Theme.WARN : Theme.ACCENT_2;
+            Color c = ratio >= 1 ? Theme.DANGER : ratio >= 0.75 ? Theme.WARN : Theme.ACCENT;
             g2.setColor(c);
             g2.fillRoundRect(0, y, (int) (getWidth() * ratio), h, h, h);
             g2.dispose();
@@ -209,7 +209,7 @@ public class DashboardPanel extends JPanel {
             JPanel left = new JPanel();
             left.setOpaque(false);
             left.setLayout(new BoxLayout(left, BoxLayout.Y_AXIS));
-            left.add(Ui.label(registrations.teamName(r.getTeamId()), Theme.BOLD, Theme.TEXT));
+            left.add(Ui.label(registrations.teamName(r), Theme.BOLD, Theme.TEXT));
             left.add(Ui.label(registrations.tournamentName(r.getTournamentId()), Theme.SMALL, Theme.MUTED));
             row.add(left, BorderLayout.WEST);
             row.add(Ui.label(r.getPaymentStatus(), Theme.BOLD, Ui.StatusRenderer.toneOf(r.getPaymentStatus())),

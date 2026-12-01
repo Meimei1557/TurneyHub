@@ -86,7 +86,8 @@ public class TournamentController {
     private Tournament build(Tournament t, String name, String game, String date,
                              String location, String quota, String fee) throws ValidationException {
         t.setName(Validator.required(name, "Nama turnamen"));
-        t.setGame(Validator.required(game, "Game / cabang"));
+        // Cabang dikunci ke futsal agar data turnamen tidak dapat berisi olahraga lain.
+        t.setGame("Futsal");
         t.setDate(Validator.date(date, "Tanggal"));
         t.setLocation(Validator.required(location, "Lokasi"));
         t.setQuota(Validator.positiveInt(quota, "Kuota tim"));

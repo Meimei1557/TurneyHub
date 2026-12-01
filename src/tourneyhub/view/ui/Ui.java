@@ -30,8 +30,8 @@ import javax.swing.table.TableCellRenderer;
 
 /** Pabrik komponen bertema + gaya tabel + dialog pesan. */
 public final class Ui {
-    private static final Color ZEBRA = new Color(0x171935);
-    private static final Color SELECTED = new Color(0x3A3380);
+    private static final Color ZEBRA = new Color(0xF1F3F5);
+    private static final Color SELECTED = new Color(0x38566A);
 
     private Ui() { }
 
@@ -53,8 +53,8 @@ public final class Ui {
             setOpaque(false);
             setFont(Theme.BASE);
             setForeground(Theme.TEXT);
-            setCaretColor(Theme.ACCENT_2);
-            setSelectionColor(Theme.ACCENT);
+            setCaretColor(Theme.ACCENT);
+            setSelectionColor(new Color(0xF7C28F));
             setSelectedTextColor(Color.WHITE);
             setBorder(new EmptyBorder(9, 12, 9, 12));
             addFocusListener(new FocusAdapter() {
@@ -75,7 +75,7 @@ public final class Ui {
             Theme.antialias(g2);
             g2.setColor(Theme.CARD_ALT);
             g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
-            g2.setColor(focused ? Theme.ACCENT_2 : Theme.BORDER);
+            g2.setColor(focused ? Theme.ACCENT : Theme.BORDER);
             g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
             g2.dispose();
             super.paintComponent(g);
@@ -95,7 +95,7 @@ public final class Ui {
             protected JButton createArrowButton() {
                 JButton b = new javax.swing.plaf.basic.BasicArrowButton(
                         javax.swing.plaf.basic.BasicArrowButton.SOUTH,
-                        Theme.CARD_ALT, Theme.CARD_ALT, Theme.ACCENT_2, Theme.CARD_ALT);
+                        Theme.CARD_ALT, Theme.CARD_ALT, Theme.ACCENT, Theme.CARD_ALT);
                 b.setBorder(BorderFactory.createEmptyBorder());
                 return b;
             }
@@ -110,7 +110,7 @@ public final class Ui {
                 l.setText(value == null ? "" : value.toString());
                 l.setBorder(new EmptyBorder(7, 10, 7, 10));
                 l.setBackground(isSelected ? Theme.ACCENT : Theme.CARD_ALT);
-                l.setForeground(Theme.TEXT);
+                l.setForeground(isSelected ? Color.WHITE : Theme.TEXT);
                 return l;
             }
         });
@@ -157,7 +157,7 @@ public final class Ui {
                 super.getTableCellRendererComponent(t, v, false, false, row, col);
                 setText(v == null ? "" : v.toString().toUpperCase());
                 setFont(Theme.SMALL.deriveFont(java.awt.Font.BOLD));
-                setForeground(Theme.ACCENT_2);
+                setForeground(Theme.ACCENT);
                 setBackground(Theme.SIDEBAR);
                 setBorder(new EmptyBorder(0, 10, 0, 10));
                 return this;

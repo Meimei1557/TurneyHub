@@ -18,8 +18,8 @@ public class TeamPanel extends BaseCrudPanel {
     private final JTextField fMembers = Ui.field();
 
     public TeamPanel(TeamController controller) {
-        super("Tim", "Data tim peserta beserta kapten dan kontaknya.",
-                new String[] { "ID", "Nama Tim", "Kapten", "Kontak", "Kampus / Instansi", "Anggota" });
+        super("Tim", "Kelola tim futsal peserta, kapten, kontak, dan jumlah pemain.",
+                new String[] { "ID", "Nama Tim", "Kapten", "Kontak", "Asal Tim / Instansi", "Anggota" });
         this.controller = controller;
         init();
     }
@@ -30,8 +30,8 @@ public class TeamPanel extends BaseCrudPanel {
         addField("Nama tim", fName);
         addField("Nama kapten", fCaptain);
         addField("Kontak (WhatsApp)", fContact);
-        addField("Asal kampus / instansi", fCampus);
-        addField("Jumlah anggota (maks. 10)", fMembers);
+        addField("Asal tim / instansi", fCampus);
+        addField("Jumlah pemain (maks. 10)", fMembers);
         clearFields();
     }
 

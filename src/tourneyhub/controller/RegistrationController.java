@@ -37,37 +37,61 @@ public class RegistrationController {
         return t == null ? "(dihapus)" : t.getName();
     }
 
+    /** Mengutamakan nama tim tersimpan; data lama tetap dibaca melalui teamId. */
+    public String teamName(Registration registration) {
+        if (registration == null) return "";
+        String name = registration.getTeamName();
+        return name == null || name.trim().isEmpty()
+                ? teamName(registration.getTeamId()) : name;
+    }
+
     public List<Registration> search(String keyword) {
         String k = keyword == null ? "" : keyword.trim().toLowerCase();
         List<Registration> out = new ArrayList<Registration>();
         for (Registration r : dao.findAll()) {
             if (k.isEmpty() || tournamentName(r.getTournamentId()).toLowerCase().contains(k)
-                    || teamName(r.getTeamId()).toLowerCase().contains(k)
-                    || r.getPaymentStatus().toLowerCase().contains(k)) {
+                    || teamName(r).toLowerCase().contains(k)
+                    || r.getPaymentStatus().toLowerCase().contains(k)
+                    || r.getNotes().toLowerCase().contains(k)) {
                 out.add(r);
             }
         }
         return out;
     }
 
-    public void create(Tournament tournament, Team team, String status, String notes)
+    public void create(Tournament tournament, String teamName, String status, String notes)
             throws ValidationException {
-        check(null, tournament, team, status);
-        Registration r = new Registration(0, tournament.getId(), team.getId(), LocalDate.now(),
+        String name = tourneyhub.util.Validator.required(teamName, "Nama tim");
+        check(null, tournament, name, status);
+        Registration r = new Registration(0, tournament.getId(), name, LocalDate.now(),
                 status, notes == null ? "" : notes.trim());
         dao.insert(r);
     }
 
-    public void update(int id, Tournament tournament, Team team, String status, String notes)
+    /** Kompatibilitas untuk pemanggil lama yang masih mengirim entitas Tim. */
+    public void create(Tournament tournament, Team team, String status, String notes)
+            throws ValidationException {
+        create(tournament, team == null ? "" : team.getName(), status, notes);
+    }
+
+    public void update(int id, Tournament tournament, String teamName, String status, String notes)
             throws ValidationException {
         Registration r = dao.findById(id);
         if (r == null) throw new ValidationException("Data pendaftaran tidak ditemukan.");
-        check(r, tournament, team, status);
+        String name = tourneyhub.util.Validator.required(teamName, "Nama tim");
+        check(r, tournament, name, status);
         r.setTournamentId(tournament.getId());
-        r.setTeamId(team.getId());
+        r.setTeamId(0);
+        r.setTeamName(name);
         r.setPaymentStatus(status);
         r.setNotes(notes == null ? "" : notes.trim());
         dao.update(r);
+    }
+
+    /** Kompatibilitas untuk pemanggil lama yang masih mengirim entitas Tim. */
+    public void update(int id, Tournament tournament, Team team, String status, String notes)
+            throws ValidationException {
+        update(id, tournament, team == null ? "" : team.getName(), status, notes);
     }
 
     public void delete(int id) { dao.delete(id); }
@@ -84,18 +108,20 @@ public class RegistrationController {
         return sum;
     }
 
-    private void check(Registration self, Tournament tournament, Team team, String status)
+    private void check(Registration self, Tournament tournament, String teamName, String status)
             throws ValidationException {
         if (tournament == null) throw new ValidationException("Pilih turnamen terlebih dahulu.");
-        if (team == null) throw new ValidationException("Pilih tim terlebih dahulu.");
+        if (teamName == null || teamName.trim().isEmpty())
+            throw new ValidationException("Nama tim wajib diisi.");
         if (status == null) throw new ValidationException("Pilih status pembayaran.");
+        String normalized = teamName.trim();
         boolean cancelled = Registration.DIBATALKAN.equals(status);
         int active = 0;
         for (Registration r : dao.findAll()) {
             if (self != null && r.getId() == self.getId()) continue;
             if (r.getTournamentId() == tournament.getId()) {
-                if (r.getTeamId() == team.getId()) {
-                    throw new ValidationException("Tim \"" + team.getName()
+                if (teamName(r).equalsIgnoreCase(normalized)) {
+                    throw new ValidationException("Tim \"" + normalized
                             + "\" sudah terdaftar di turnamen ini.");
                 }
                 if (!Registration.DIBATALKAN.equals(r.getPaymentStatus())) active++;

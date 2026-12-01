@@ -73,8 +73,8 @@ public class TeamController {
         t.setCaptain(Validator.required(captain, "Nama kapten"));
         t.setContact(Validator.phone(contact, "Kontak"));
         t.setCampus(Validator.required(campus, "Asal kampus / instansi"));
-        int m = Validator.positiveInt(members, "Jumlah anggota");
-        if (m > 10) throw new ValidationException("Jumlah anggota maksimal 10 orang.");
+        int m = Validator.positiveInt(members, "Jumlah pemain");
+        if (m > 10) throw new ValidationException("Jumlah pemain maksimal 10 orang.");
         t.setMembers(m);
         return t;
     }

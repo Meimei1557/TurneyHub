@@ -6,7 +6,6 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.MouseAdapter;
@@ -19,6 +18,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.ImageIcon;
 import javax.swing.JPanel;
 import tourneyhub.controller.RegistrationController;
 import tourneyhub.controller.TeamController;
@@ -38,17 +38,21 @@ public class MainFrame extends JFrame {
     private final TournamentPanel tournamentPanel;
     private final TeamPanel teamPanel;
     private final RegistrationPanel registrationPanel;
+    private final BracketPanel bracketPanel;
 
-    public MainFrame(TournamentController tc, TeamController teamC, RegistrationController rc) {
-        super("TourneyHub - Aplikasi Pendaftaran Turnamen");
+    public MainFrame(TournamentController tc, TeamController teamC, RegistrationController rc, tourneyhub.dao.BracketDao bracketDao) {
+        super("TourneyHub | Manajemen Turnamen Futsal");
         dashboard = new DashboardPanel(tc, teamC, rc);
         tournamentPanel = new TournamentPanel(tc);
         teamPanel = new TeamPanel(teamC);
         registrationPanel = new RegistrationPanel(rc, tc, teamC);
+        bracketPanel = new BracketPanel(tc, rc, teamC, bracketDao);
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(1240, 720));
-        setSize(1320, 800);
+        java.net.URL appIcon = MainFrame.class.getResource("/tourneyhub/view/ui/tourneyhub-icon.png");
+        if (appIcon != null) setIconImage(new ImageIcon(appIcon).getImage());
+        setMinimumSize(new Dimension(980, 650));
+        setSize(1180, 760);
         setLocationRelativeTo(null);
         getContentPane().setBackground(Theme.BG);
         setLayout(new BorderLayout());
@@ -58,6 +62,7 @@ public class MainFrame extends JFrame {
         stage.add(tournamentPanel, "tournament");
         stage.add(teamPanel, "team");
         stage.add(registrationPanel, "registration");
+        stage.add(bracketPanel, "bracket");
 
         add(buildSidebar(), BorderLayout.WEST);
         add(stage, BorderLayout.CENTER);
@@ -69,6 +74,7 @@ public class MainFrame extends JFrame {
         if ("tournament".equals(key)) tournamentPanel.refresh();
         if ("team".equals(key)) teamPanel.refresh();
         if ("registration".equals(key)) registrationPanel.refresh();
+        if ("bracket".equals(key)) bracketPanel.refresh();
         cards.show(stage, key);
         for (NavButton b : navButtons) b.setActive(b.key.equals(key));
     }
@@ -76,27 +82,29 @@ public class MainFrame extends JFrame {
     private JComponent buildSidebar() {
         JPanel side = new JPanel();
         side.setBackground(Theme.SIDEBAR);
-        side.setPreferredSize(new Dimension(235, 100));
+        side.setPreferredSize(new Dimension(218, 100));
         side.setLayout(new BoxLayout(side, BoxLayout.Y_AXIS));
         side.setBorder(BorderFactory.createEmptyBorder(26, 18, 22, 18));
 
         side.add(new Logo());
         side.add(Box.createVerticalStrut(34));
-        side.add(Ui.label("MENU", Theme.SMALL.deriveFont(java.awt.Font.BOLD), Theme.MUTED));
+        side.add(Ui.label("NAVIGASI", Theme.SMALL.deriveFont(java.awt.Font.BOLD), new Color(0xC7D1D8)));
         side.add(Box.createVerticalStrut(10));
 
-        side.add(nav("dashboard", "Dashboard", Theme.ACCENT));
+        side.add(nav("dashboard", "Dasbor", Theme.ACCENT));
         side.add(Box.createVerticalStrut(6));
-        side.add(nav("tournament", "Turnamen", Theme.ACCENT_2));
+        side.add(nav("tournament", "Turnamen Futsal", Theme.ACCENT));
         side.add(Box.createVerticalStrut(6));
-        side.add(nav("team", "Tim", Theme.PINK));
+        side.add(nav("team", "Tim Peserta", Theme.ACCENT));
         side.add(Box.createVerticalStrut(6));
-        side.add(nav("registration", "Pendaftaran", Theme.WARN));
+        side.add(nav("registration", "Pendaftaran", Theme.ACCENT));
+        side.add(Box.createVerticalStrut(6));
+        side.add(nav("bracket", "Bagan Pertandingan", Theme.ACCENT));
 
         side.add(Box.createVerticalGlue());
-        side.add(Ui.label("TourneyHub v1.0", Theme.SMALL, Theme.MUTED));
+        side.add(Ui.label("TourneyHub Futsal", Theme.SMALL, new Color(0xC7D1D8)));
         side.add(Box.createVerticalStrut(2));
-        side.add(Ui.label("Proyek PBO  |  Java Swing + MVC", Theme.SMALL, Theme.MUTED));
+        side.add(Ui.label("Manajemen Kompetisi", Theme.SMALL, new Color(0xC7D1D8)));
         return side;
     }
 
@@ -119,20 +127,25 @@ public class MainFrame extends JFrame {
         @Override protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             Theme.antialias(g2);
-            g2.setPaint(new GradientPaint(0, 0, Theme.ACCENT, 42, 42, Theme.PINK));
-            g2.fillRoundRect(0, 2, 42, 42, 14, 14);
-            g2.setColor(Color.WHITE);
-            g2.setFont(new java.awt.Font(Theme.FAMILY, java.awt.Font.BOLD, 24));
-            FontMetrics fm = g2.getFontMetrics();
-            g2.drawString("T", (42 - fm.stringWidth("T")) / 2, 2 + (42 - fm.getHeight()) / 2 + fm.getAscent());
+            java.net.URL logoUrl = MainFrame.class.getResource("/tourneyhub/view/ui/tourneyhub-icon.png");
+            if (logoUrl != null) {
+                g2.drawImage(new ImageIcon(logoUrl).getImage(), 0, 2, 42, 42, this);
+            } else {
+                g2.setColor(Theme.ACCENT);
+                g2.fillRoundRect(0, 2, 42, 42, 12, 12);
+                g2.setColor(Color.WHITE);
+                g2.fillOval(8, 10, 26, 26);
+                g2.setColor(Theme.SIDEBAR);
+                g2.drawLine(21, 10, 21, 36);
+                g2.drawLine(8, 23, 34, 23);
+                g2.drawOval(8, 10, 26, 26);
+            }
             g2.setFont(new java.awt.Font(Theme.FAMILY, java.awt.Font.BOLD, 20));
-            g2.setColor(Theme.TEXT);
-            g2.drawString("Tourney", 54, 22);
-            g2.setColor(Theme.ACCENT_2);
-            g2.drawString("Hub", 54 + g2.getFontMetrics().stringWidth("Tourney"), 22);
-            g2.setFont(Theme.SMALL);
-            g2.setColor(Theme.MUTED);
-            g2.drawString("Tournament Registration", 55, 38);
+            g2.setColor(Color.WHITE);
+            g2.drawString("TourneyHub", 54, 23);
+            g2.setFont(new java.awt.Font(Theme.FAMILY, java.awt.Font.BOLD, 10));
+            g2.setColor(new Color(0xF7B36D));
+            g2.drawString("FUTSAL TOURNAMENT", 55, 39);
             g2.dispose();
         }
     }
@@ -172,17 +185,17 @@ public class MainFrame extends JFrame {
             Theme.antialias(g2);
             int w = getWidth(), h = getHeight();
             if (active || hover) {
-                g2.setColor(active ? Theme.CARD_ALT : Theme.alpha(Theme.CARD_ALT, 120));
+                g2.setColor(Theme.CARD_ALT);
                 g2.fillRoundRect(0, 0, w - 1, h - 1, 14, 14);
             }
             if (active) {
                 g2.setColor(tone);
                 g2.fillRoundRect(0, 10, 4, h - 20, 4, 4);
             }
-            g2.setColor(tone);
+            g2.setColor(active ? Theme.ACCENT : new Color(0xD8E1E7));
             g2.fillOval(20, h / 2 - 4, 8, 8);
             g2.setFont(getFont());
-            g2.setColor(active ? Theme.TEXT : Theme.MUTED);
+            g2.setColor(active ? Theme.SIDEBAR : Color.WHITE);
             FontMetrics fm = g2.getFontMetrics();
             g2.drawString(getText(), 42, (h - fm.getHeight()) / 2 + fm.getAscent());
             g2.dispose();

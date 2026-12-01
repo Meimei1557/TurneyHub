@@ -12,6 +12,7 @@ public class Registration {
     private int id;
     private int tournamentId;
     private int teamId;
+    private String teamName;
     private LocalDate registeredAt;
     private String paymentStatus;
     private String notes;
@@ -23,6 +24,19 @@ public class Registration {
         this.id = id;
         this.tournamentId = tournamentId;
         this.teamId = teamId;
+        this.teamName = "";
+        this.registeredAt = registeredAt;
+        this.paymentStatus = paymentStatus;
+        this.notes = notes;
+    }
+
+    /** Konstruktor pendaftaran dengan nama tim yang diketik langsung. */
+    public Registration(int id, int tournamentId, String teamName, LocalDate registeredAt,
+                        String paymentStatus, String notes) {
+        this.id = id;
+        this.tournamentId = tournamentId;
+        this.teamId = 0;
+        this.teamName = teamName == null ? "" : teamName.trim();
         this.registeredAt = registeredAt;
         this.paymentStatus = paymentStatus;
         this.notes = notes;
@@ -34,6 +48,8 @@ public class Registration {
     public void setTournamentId(int tournamentId) { this.tournamentId = tournamentId; }
     public int getTeamId() { return teamId; }
     public void setTeamId(int teamId) { this.teamId = teamId; }
+    public String getTeamName() { return teamName == null ? "" : teamName; }
+    public void setTeamName(String teamName) { this.teamName = teamName == null ? "" : teamName.trim(); }
     public LocalDate getRegisteredAt() { return registeredAt; }
     public void setRegisteredAt(LocalDate registeredAt) { this.registeredAt = registeredAt; }
     public String getPaymentStatus() { return paymentStatus; }

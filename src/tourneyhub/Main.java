@@ -7,6 +7,7 @@ import tourneyhub.controller.TournamentController;
 import tourneyhub.dao.RegistrationDao;
 import tourneyhub.dao.TeamDao;
 import tourneyhub.dao.TournamentDao;
+import tourneyhub.dao.BracketDao;
 import tourneyhub.util.SeedData;
 import tourneyhub.view.MainFrame;
 import tourneyhub.view.ui.Theme;
@@ -23,6 +24,7 @@ public class Main {
                 TournamentDao tournamentDao = new TournamentDao();
                 TeamDao teamDao = new TeamDao();
                 RegistrationDao registrationDao = new RegistrationDao();
+                BracketDao bracketDao = new BracketDao();
 
                 // Controller
                 TournamentController tc = new TournamentController(tournamentDao, registrationDao);
@@ -32,7 +34,7 @@ public class Main {
                 SeedData.seedIfEmpty(tc, teamC, rc);
 
                 // View
-                new MainFrame(tc, teamC, rc).setVisible(true);
+                new MainFrame(tc, teamC, rc, bracketDao).setVisible(true);
             }
         });
     }

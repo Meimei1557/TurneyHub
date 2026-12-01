@@ -42,7 +42,7 @@ public abstract class BaseCrudPanel extends JPanel {
     private final JLabel flash = Ui.label(" ", Theme.BOLD, Theme.OK);
     private final FlatButton btnSave = new FlatButton("Simpan", FlatButton.Kind.PRIMARY);
     private final FlatButton btnDelete = new FlatButton("Hapus", FlatButton.Kind.DANGER);
-    private final FlatButton btnReset = new FlatButton("Reset", FlatButton.Kind.GHOST);
+    private final FlatButton btnReset = new FlatButton("Bersihkan Form", FlatButton.Kind.GHOST);
     private Timer flashTimer;
 
     protected BaseCrudPanel(String title, String subtitle, String[] columns) {
@@ -138,7 +138,7 @@ public abstract class BaseCrudPanel extends JPanel {
 
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
         right.setOpaque(false);
-        right.add(Ui.label("CARI", Theme.SMALL.deriveFont(java.awt.Font.BOLD), Theme.ACCENT_2));
+        right.add(Ui.label("PENCARIAN", Theme.SMALL.deriveFont(java.awt.Font.BOLD), Theme.ACCENT));
         search.setPreferredSize(new Dimension(260, 38));
         right.add(search);
         head.add(right, BorderLayout.EAST);
@@ -224,7 +224,7 @@ public abstract class BaseCrudPanel extends JPanel {
                 save(selectedId);
                 resetForm();
                 refresh();
-                flash(editing ? "Perubahan tersimpan." : "Data berhasil ditambahkan.", Theme.OK);
+                flash(editing ? "Perubahan berhasil disimpan." : "Data berhasil ditambahkan.", Theme.OK);
             } catch (ValidationException ex) {
                 Ui.error(this, ex.getMessage());
             }

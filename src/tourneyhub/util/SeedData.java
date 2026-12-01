@@ -14,16 +14,16 @@ public final class SeedData {
         if (!tc.findAll().isEmpty() || !teamC.findAll().isEmpty()) return;
         try {
             LocalDate d = LocalDate.now();
-            tc.create("Neon Cup Season 1", "Mobile Legends", d.plusDays(12).toString(), "Aula Utama Kampus", "8", "150000");
-            tc.create("Campus Clutch Open", "Valorant", d.plusDays(25).toString(), "Lab Multimedia", "16", "200000");
-            tc.create("Rookie Rumble", "Free Fire", d.plusDays(40).toString(), "Online (Discord)", "24", "0");
-            tc.create("Legacy Cup 2025", "PUBG Mobile", d.minusDays(60).toString(), "Gedung Serbaguna", "12", "100000");
+            tc.create("TourneyHub Futsal Cup", "Futsal", d.plusDays(12).toString(), "GOR Futsal Utama", "8", "150000");
+            tc.create("Liga Futsal Kampus", "Futsal", d.plusDays(25).toString(), "Lapangan Futsal Kampus", "16", "200000");
+            tc.create("Piala Futsal Pemula", "Futsal", d.plusDays(40).toString(), "GOR Serbaguna", "24", "0");
+            tc.create("Kejuaraan Futsal Terbuka", "Futsal", d.minusDays(60).toString(), "GOR Kota", "12", "100000");
 
-            teamC.create("Phoenix Rising", "Raka Pratama", "081234567801", "Universitas Nusantara", "5");
-            teamC.create("Shadow Nexus", "Dinda Salsabila", "081234567802", "Politeknik Garuda", "5");
-            teamC.create("Quantum Wolves", "Bima Saputra", "081234567803", "Institut Teknologi Bahari", "6");
-            teamC.create("Pixel Pirates", "Nadia Putri", "081234567804", "Universitas Nusantara", "5");
-            teamC.create("Crimson Echo", "Fajar Nugroho", "081234567805", "Universitas Cendekia", "4");
+            teamC.create("Garuda Futsal", "Raka Pratama", "081234567801", "Klub Futsal Nusantara", "5");
+            teamC.create("Rajawali FC", "Dinda Salsabila", "081234567802", "Akademi Futsal Garuda", "5");
+            teamC.create("Satria Muda FC", "Bima Saputra", "081234567803", "Komunitas Futsal Bahari", "6");
+            teamC.create("Bintang Timur FC", "Nadia Putri", "081234567804", "Klub Futsal Nusantara", "5");
+            teamC.create("Putra Arena FC", "Fajar Nugroho", "081234567805", "Klub Futsal Cendekia", "4");
 
             rc.create(tc.find(1), teamC.find(1), Registration.LUNAS, "Slot prioritas");
             rc.create(tc.find(1), teamC.find(2), Registration.LUNAS, "");

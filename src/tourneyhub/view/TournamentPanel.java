@@ -11,10 +11,7 @@ import tourneyhub.view.ui.Ui;
 /** Halaman CRUD Turnamen. */
 public class TournamentPanel extends BaseCrudPanel {
     private static final long serialVersionUID = 1L;
-    private static final String[] GAMES = {
-        "Mobile Legends", "Valorant", "PUBG Mobile", "Free Fire", "EA FC",
-        "Dota 2", "Counter-Strike 2", "Futsal", "Badminton", "Lainnya"
-    };
+    private static final String[] GAMES = { "Futsal" };
 
     private final TournamentController controller;
     private final JTextField fName = Ui.field();
@@ -25,8 +22,8 @@ public class TournamentPanel extends BaseCrudPanel {
     private final JTextField fFee = Ui.field();
 
     public TournamentPanel(TournamentController controller) {
-        super("Turnamen", "Kelola event, jadwal, kuota, dan biaya pendaftaran.",
-                new String[] { "ID", "Nama Turnamen", "Game", "Tanggal", "Terisi", "Biaya", "Status" });
+        super("Turnamen", "Kelola kompetisi futsal, lokasi, kuota tim, dan biaya pendaftaran.",
+                new String[] { "ID", "Nama Turnamen", "Cabang", "Tanggal", "Terisi", "Biaya", "Status" });
         this.controller = controller;
         init();
     }
@@ -36,7 +33,7 @@ public class TournamentPanel extends BaseCrudPanel {
         for (String g : GAMES) fGame.addItem(g);
         setFormHint("Format tanggal: yyyy-MM-dd");
         addField("Nama turnamen", fName);
-        addField("Game / cabang", fGame);
+        addField("Cabang olahraga", fGame);
         addField("Tanggal", fDate);
         addField("Lokasi", fLocation);
         addField("Kuota tim", fQuota);
@@ -93,7 +90,7 @@ public class TournamentPanel extends BaseCrudPanel {
 
     @Override
     protected void save(Integer id) throws ValidationException {
-        String game = String.valueOf(fGame.getSelectedItem());
+        String game = "Futsal";
         if (id == null) {
             controller.create(fName.getText(), game, fDate.getText(), fLocation.getText(),
                     fQuota.getText(), fFee.getText());

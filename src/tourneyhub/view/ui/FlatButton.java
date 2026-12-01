@@ -4,7 +4,6 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
-import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.event.MouseAdapter;
@@ -47,22 +46,14 @@ public class FlatButton extends JButton {
         Graphics2D g2 = (Graphics2D) g.create();
         Theme.antialias(g2);
         int w = getWidth(), h = getHeight();
-        Color a, b;
+        Color fill;
         switch (kind) {
-            case DANGER:
-                a = hover ? Theme.DANGER.brighter() : Theme.DANGER;
-                b = hover ? Theme.PINK.brighter() : Theme.PINK;
-                break;
-            case GHOST:
-                a = hover ? Theme.CARD_ALT.brighter() : Theme.CARD_ALT;
-                b = a;
-                break;
-            default:
-                a = hover ? Theme.ACCENT.brighter() : Theme.ACCENT;
-                b = hover ? new Color(0x4F8CFF).brighter() : new Color(0x4F8CFF);
+            case DANGER: fill = hover ? Theme.DANGER.darker() : Theme.DANGER; break;
+            case GHOST: fill = hover ? Theme.CARD_ALT : Theme.CARD; break;
+            default: fill = hover ? Theme.ACCENT.darker() : Theme.ACCENT;
         }
-        g2.setPaint(new GradientPaint(0, 0, a, w, h, b));
-        g2.fillRoundRect(0, 0, w - 1, h - 1, 14, 14);
+        g2.setColor(fill);
+        g2.fillRoundRect(0, 0, w - 1, h - 1, 12, 12);
         if (kind == Kind.GHOST) {
             g2.setColor(Theme.BORDER);
             g2.drawRoundRect(0, 0, w - 1, h - 1, 14, 14);

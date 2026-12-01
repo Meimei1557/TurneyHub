@@ -6,41 +6,42 @@ import tourneyhub.controller.RegistrationController;
 import tourneyhub.controller.TeamController;
 import tourneyhub.controller.TournamentController;
 import tourneyhub.model.Registration;
-import tourneyhub.model.Team;
 import tourneyhub.model.Tournament;
 import tourneyhub.util.ValidationException;
 import tourneyhub.util.Validator;
 import tourneyhub.view.ui.Ui;
+import tourneyhub.view.ui.Theme;
 
-/** Halaman CRUD Pendaftaran: memilih Tim dan Turnamen (relasi antar entitas). */
+/** Halaman CRUD Pendaftaran: memilih Turnamen dan mengetik nama Tim secara manual. */
 public class RegistrationPanel extends BaseCrudPanel {
     private static final long serialVersionUID = 1L;
 
     private final RegistrationController controller;
     private final TournamentController tournamentController;
-    private final TeamController teamController;
     private final JComboBox<Tournament> fTournament = Ui.combo();
-    private final JComboBox<Team> fTeam = Ui.combo();
+    private final JTextField fTeam = Ui.field();
     private final JComboBox<String> fStatus = Ui.combo();
     private final JTextField fNotes = Ui.field();
 
     public RegistrationPanel(RegistrationController controller,
                              TournamentController tournamentController,
-                             TeamController teamController) {
-        super("Pendaftaran", "Daftarkan tim ke turnamen dan pantau status pembayarannya.",
-                new String[] { "ID", "Turnamen", "Tim", "Tgl Daftar", "Pembayaran", "Catatan" });
+                             TeamController teamController) { // parameter dipertahankan agar kompatibel dengan MainFrame
+        super("Pendaftaran", "Daftarkan tim futsal ke kompetisi dan pantau status pembayarannya.",
+                new String[] { "ID", "Turnamen", "Tim", "Tanggal Daftar", "Pembayaran", "Catatan" });
         this.controller = controller;
         this.tournamentController = tournamentController;
-        this.teamController = teamController;
         init();
     }
 
     @Override
     protected void buildForm() {
         for (String s : Registration.STATUSES) fStatus.addItem(s);
+        fTeam.setFont(Theme.BOLD); fTeam.setForeground(Theme.TEXT); fTeam.setBackground(Theme.CARD);
+        fTournament.setFont(Theme.BOLD); fTournament.setForeground(Theme.TEXT); fTournament.setBackground(Theme.CARD);
         setFormHint("Satu tim hanya boleh daftar sekali per turnamen");
         addField("Turnamen", fTournament);
-        addField("Tim", fTeam);
+        fTeam.setToolTipText("Ketik nama tim secara manual");
+        addField("Nama Tim", fTeam);
         addField("Status pembayaran", fStatus);
         addField("Catatan (opsional)", fNotes);
     }
@@ -53,17 +54,13 @@ public class RegistrationPanel extends BaseCrudPanel {
         table.getColumnModel().getColumn(4).setCellRenderer(new Ui.StatusRenderer());
     }
 
-    /** Isi ulang pilihan combo agar selalu sinkron dengan halaman Turnamen & Tim. */
+    /** Pilihan turnamen disegarkan; nama tim diisi manual oleh pengguna. */
     @Override
     protected void onRefresh() {
         Tournament selT = (Tournament) fTournament.getSelectedItem();
-        Team selTeam = (Team) fTeam.getSelectedItem();
         fTournament.removeAllItems();
         for (Tournament t : tournamentController.findAll()) fTournament.addItem(t);
-        fTeam.removeAllItems();
-        for (Team t : teamController.findAll()) fTeam.addItem(t);
         if (selT != null) selectTournament(selT.getId());
-        if (selTeam != null) selectTeam(selTeam.getId());
     }
 
     @Override
@@ -72,7 +69,7 @@ public class RegistrationPanel extends BaseCrudPanel {
         for (Registration r : controller.search(keyword)) {
             model.addRow(new Object[] {
                 r.getId(), controller.tournamentName(r.getTournamentId()),
-                controller.teamName(r.getTeamId()), Validator.pretty(r.getRegisteredAt()),
+                controller.teamName(r), Validator.pretty(r.getRegisteredAt()),
                 r.getPaymentStatus(), r.getNotes()
             });
         }
@@ -83,7 +80,7 @@ public class RegistrationPanel extends BaseCrudPanel {
         Registration r = controller.find(id);
         if (r == null) return;
         selectTournament(r.getTournamentId());
-        selectTeam(r.getTeamId());
+        fTeam.setText(controller.teamName(r));
         fStatus.setSelectedItem(r.getPaymentStatus());
         fNotes.setText(r.getNotes());
     }
@@ -91,7 +88,7 @@ public class RegistrationPanel extends BaseCrudPanel {
     @Override
     protected void clearFields() {
         if (fTournament.getItemCount() > 0) fTournament.setSelectedIndex(0);
-        if (fTeam.getItemCount() > 0) fTeam.setSelectedIndex(0);
+        fTeam.setText("");
         fStatus.setSelectedIndex(0);
         fNotes.setText("");
     }
@@ -99,7 +96,7 @@ public class RegistrationPanel extends BaseCrudPanel {
     @Override
     protected void save(Integer id) throws ValidationException {
         Tournament t = (Tournament) fTournament.getSelectedItem();
-        Team team = (Team) fTeam.getSelectedItem();
+        String team = fTeam.getText().trim();
         String status = (String) fStatus.getSelectedItem();
         if (id == null) {
             controller.create(t, team, status, fNotes.getText());
@@ -119,9 +116,4 @@ public class RegistrationPanel extends BaseCrudPanel {
         }
     }
 
-    private void selectTeam(int id) {
-        for (int i = 0; i < fTeam.getItemCount(); i++) {
-            if (fTeam.getItemAt(i).getId() == id) { fTeam.setSelectedIndex(i); return; }
-        }
-    }
 }
