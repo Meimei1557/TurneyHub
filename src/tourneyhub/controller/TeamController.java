@@ -13,8 +13,10 @@ import tourneyhub.util.Validator;
 public class TeamController {
     private final TeamDao dao;
     private final RegistrationDao regDao;
+    private final AuthController auth;
 
-    public TeamController(TeamDao dao, RegistrationDao regDao) {
+    public TeamController(TeamDao dao, RegistrationDao regDao, AuthController auth) {
+        this.auth = auth;
         this.dao = dao;
         this.regDao = regDao;
     }
@@ -38,12 +40,14 @@ public class TeamController {
 
     public void create(String name, String captain, String contact, String campus,
                        String members) throws ValidationException {
+        auth.requireAdmin();
         Team t = build(new Team(), name, captain, contact, campus, members, -1);
         dao.insert(t);
     }
 
     public void update(int id, String name, String captain, String contact, String campus,
                        String members) throws ValidationException {
+        auth.requireAdmin();
         Team t = dao.findById(id);
         if (t == null) throw new ValidationException("Data tim tidak ditemukan.");
         build(t, name, captain, contact, campus, members, id);
@@ -51,6 +55,7 @@ public class TeamController {
     }
 
     public void delete(int id) throws ValidationException {
+        auth.requireAdmin();
         for (Registration r : regDao.findAll()) {
             if (r.getTeamId() == id) {
                 throw new ValidationException(
@@ -69,6 +74,9 @@ public class TeamController {
                 throw new ValidationException("Nama tim \"" + n + "\" sudah dipakai.");
             }
         }
+        Validator.limit(n, "Nama tim", 80);
+        Validator.limit(captain, "Nama kapten", 80);
+        Validator.limit(campus, "Asal tim / instansi", 100);
         t.setName(n);
         t.setCaptain(Validator.required(captain, "Nama kapten"));
         t.setContact(Validator.phone(contact, "Kontak"));

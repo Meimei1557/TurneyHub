@@ -17,11 +17,15 @@ public class TeamPanel extends BaseCrudPanel {
     private final JTextField fCampus = Ui.field();
     private final JTextField fMembers = Ui.field();
 
-    public TeamPanel(TeamController controller) {
-        super("Tim", "Kelola tim futsal peserta, kapten, kontak, dan jumlah pemain.",
+    private boolean adminView;
+
+    public TeamPanel(TeamController controller, boolean admin) {
+        super("Tim", "Data induk tim: kapten, kontak, dan jumlah pemain. Untuk mengikutkan tim ke turnamen, gunakan menu Pendaftaran.",
                 new String[] { "ID", "Nama Tim", "Kapten", "Kontak", "Asal Tim / Instansi", "Anggota" });
         this.controller = controller;
+        this.adminView = admin;
         init();
+        if (!admin) setReadOnly();
     }
 
     @Override
@@ -47,7 +51,8 @@ public class TeamPanel extends BaseCrudPanel {
         model.setRowCount(0);
         for (Team t : controller.search(keyword)) {
             model.addRow(new Object[] {
-                t.getId(), t.getName(), t.getCaptain(), t.getContact(), t.getCampus(), t.getMembers()
+                t.getId(), t.getName(), t.getCaptain(), adminView ? t.getContact() : mask(t.getContact()),
+                t.getCampus(), t.getMembers()
             });
         }
     }
@@ -86,5 +91,11 @@ public class TeamPanel extends BaseCrudPanel {
     @Override
     protected void deleteData(int id) throws ValidationException {
         controller.delete(id);
+    }
+
+    /** Nomor kontak disamarkan untuk peserta (privasi): 0812****7801. */
+    private static String mask(String phone) {
+        if (phone == null || phone.length() < 8) return "****";
+        return phone.substring(0, 4) + "****" + phone.substring(phone.length() - 4);
     }
 }

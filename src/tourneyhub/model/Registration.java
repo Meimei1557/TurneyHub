@@ -5,9 +5,10 @@ import java.time.LocalDate;
 /** Entitas 3: Pendaftaran (relasi Tim - Turnamen). */
 public class Registration {
     public static final String BELUM_BAYAR = "Belum Bayar";
+    public static final String MENUNGGU = "Menunggu Verifikasi";
     public static final String LUNAS = "Lunas";
     public static final String DIBATALKAN = "Dibatalkan";
-    public static final String[] STATUSES = { BELUM_BAYAR, LUNAS, DIBATALKAN };
+    public static final String[] STATUSES = { BELUM_BAYAR, MENUNGGU, LUNAS, DIBATALKAN };
 
     private int id;
     private int tournamentId;
@@ -16,6 +17,7 @@ public class Registration {
     private LocalDate registeredAt;
     private String paymentStatus;
     private String notes;
+    private int ownerId;
 
     public Registration() { }
 
@@ -42,6 +44,9 @@ public class Registration {
         this.notes = notes;
     }
 
+    /** ID akun User pemilik pendaftaran (0 bila dibuat Admin). */
+    public int getOwnerId() { return ownerId; }
+    public void setOwnerId(int ownerId) { this.ownerId = ownerId; }
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
     public int getTournamentId() { return tournamentId; }

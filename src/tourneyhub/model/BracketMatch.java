@@ -5,6 +5,12 @@ public class BracketMatch {
     private int id, tournamentId, teamAId, teamBId, scoreA, scoreB;
     private String round, teamAName, teamBName;
     private boolean played;
+    private String status = "Belum Main";
+    private String kickoff = "";
+    public static final String BELUM = "Belum Main", LIVE = "Berlangsung", SELESAI = "Selesai";
+    public static final String[] STATUSES = { BELUM, LIVE, SELESAI };
+    public String getStatus(){return played ? SELESAI : status;} public void setStatus(String v){status=v==null||v.isEmpty()?BELUM:v;}
+    public String getKickoff(){return kickoff;} public void setKickoff(String v){kickoff=v==null?"":v;}
     public BracketMatch() {}
     public BracketMatch(int id, int tournamentId, String round, int teamAId, int teamBId, int scoreA, int scoreB, boolean played) {
         this.id=id; this.tournamentId=tournamentId; this.round=round; this.teamAId=teamAId; this.teamBId=teamBId; this.teamAName=""; this.teamBName=""; this.scoreA=scoreA; this.scoreB=scoreB; this.played=played;

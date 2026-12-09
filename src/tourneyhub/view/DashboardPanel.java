@@ -35,19 +35,38 @@ public class DashboardPanel extends JPanel {
     private final TournamentController tournaments;
     private final TeamController teams;
     private final RegistrationController registrations;
-    private final JPanel content = new JPanel();
+    private final tourneyhub.controller.AuthController auth;
+    /** Isi dashboard: lebarnya mengikuti jendela, tingginya boleh lebih panjang sehingga bisa di-scroll. */
+    private static final class Content extends JPanel implements javax.swing.Scrollable {
+        private static final long serialVersionUID = 1L;
+        @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
+        @Override public int getScrollableUnitIncrement(java.awt.Rectangle r, int o, int d) { return 24; }
+        @Override public int getScrollableBlockIncrement(java.awt.Rectangle r, int o, int d) { return 120; }
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
+        @Override public boolean getScrollableTracksViewportHeight() { return false; }
+    }
+
+    private final JPanel content = new Content();
 
     public DashboardPanel(TournamentController tournaments, TeamController teams,
-                          RegistrationController registrations) {
+                          RegistrationController registrations, tourneyhub.controller.AuthController auth) {
         super(new BorderLayout());
+        this.auth = auth;
         this.tournaments = tournaments;
         this.teams = teams;
         this.registrations = registrations;
         setBackground(Theme.BG);
-        setBorder(BorderFactory.createEmptyBorder(28, 30, 28, 30));
+        setBorder(BorderFactory.createEmptyBorder(16, 2, 2, 2));
         content.setOpaque(false);
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-        add(content, BorderLayout.CENTER);
+        javax.swing.JScrollPane sp = Ui.scrollInner(content);
+        sp.setOpaque(false);
+        sp.getViewport().setOpaque(false);
+        sp.getViewport().setBackground(Theme.BG);
+        sp.setBackground(Theme.BG);
+        sp.getVerticalScrollBar().setUnitIncrement(24);
+        sp.setHorizontalScrollBarPolicy(javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        add(sp, BorderLayout.CENTER);
         refresh();
     }
 
@@ -57,19 +76,96 @@ public class DashboardPanel extends JPanel {
         content.add(Box.createVerticalStrut(20));
         content.add(stats());
         content.add(Box.createVerticalStrut(20));
+        content.add(flowCard());
+        content.add(Box.createVerticalStrut(20));
         JPanel lower = new JPanel(new GridLayout(1, 2, 20, 0));
         lower.setOpaque(false);
         lower.add(upcomingCard());
         lower.add(recentCard());
         lower.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lower.setPreferredSize(new Dimension(100, 420));
+        lower.setMaximumSize(new Dimension(Integer.MAX_VALUE, 420));
         content.add(lower);
         content.revalidate();
         content.repaint();
     }
 
+    // ------------------------------------------------------------ alur
+    /** Kartu "Alur Turnamen": urutan langkah dari pendaftaran sampai juara. */
+    private JComponent flowCard() {
+        boolean admin = auth.isAdmin();
+        String[][] steps = admin ? new String[][] {
+            { "Buat Turnamen", "Menu Turnamen Futsal: isi data, tahap Pendaftaran." },
+            { "Verifikasi Bayar", "Menu Pendaftaran: cek bukti, ubah status ke Lunas." },
+            { "Mulai Turnamen", "Menu Bagan: tombol 1. Babak 1 dibuat otomatis." },
+            { "Main & Isi Skor", "Tombol 3 (mulai main) lalu 4 (isi skor). Ulangi tiap babak." },
+            { "Selesai & Juara", "Setelah Final, tombol 5. Juara tampil di bagan." } }
+        : new String[][] {
+            { "Pilih Turnamen", "Lihat menu Turnamen Futsal, pilih yang masih dibuka." },
+            { "Daftar & Bayar", "Menu Pendaftaran Saya: isi data tim, unggah bukti bayar." },
+            { "Tunggu Lunas", "Admin memverifikasi. Status berubah menjadi Lunas." },
+            { "Pantau Bagan", "Menu Bagan: lihat lawan, jadwal, dan status pertandingan." },
+            { "Klasemen & Juara", "Menu Skor & Klasemen: lihat poin dan juara." } };
+        RoundedPanel card = new RoundedPanel(new BorderLayout(0, 10), 30, Theme.CARD);
+        card.setBorder(BorderFactory.createEmptyBorder(16, 20, 18, 20));
+        card.add(Ui.label("Alur Turnamen", Theme.H2, Theme.TEXT), BorderLayout.NORTH);
+        JPanel row = new JPanel(new GridLayout(1, steps.length, 14, 0));
+        row.setOpaque(false);
+        for (int i = 0; i < steps.length; i++) {
+            JPanel cell = new JPanel(new BorderLayout(10, 0));
+            cell.setOpaque(false);
+            final int n = i + 1;
+            JComponent badge = new JComponent() {
+                private static final long serialVersionUID = 1L;
+                @Override protected void paintComponent(java.awt.Graphics g) {
+                    java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                    Theme.antialias(g2);
+                    g2.setColor(Theme.ACCENT);
+                    g2.fillOval(0, 0, 34, 34);
+                    g2.setColor(Theme.SIDEBAR);
+                    g2.setFont(Theme.BOLD);
+                    String t = String.valueOf(n);
+                    java.awt.FontMetrics fm = g2.getFontMetrics();
+                    g2.drawString(t, (34 - fm.stringWidth(t)) / 2, (34 - fm.getHeight()) / 2 + fm.getAscent());
+                    g2.dispose();
+                }
+            };
+            badge.setPreferredSize(new Dimension(34, 34));
+            JPanel left = new JPanel(new BorderLayout());
+            left.setOpaque(false);
+            left.add(badge, BorderLayout.NORTH);
+            JLabel head = Ui.label(steps[i][0], Theme.BOLD, Theme.TEXT);
+            javax.swing.JTextArea desc = new javax.swing.JTextArea(steps[i][1]);
+            desc.setLineWrap(true);
+            desc.setWrapStyleWord(true);
+            desc.setEditable(false);
+            desc.setFocusable(false);
+            desc.setOpaque(false);
+            desc.setBorder(null);
+            desc.setFont(Theme.SMALL);
+            desc.setForeground(Theme.MUTED);
+            desc.setAlignmentX(Component.LEFT_ALIGNMENT);
+            head.setAlignmentX(Component.LEFT_ALIGNMENT);
+            JPanel txt = new JPanel();
+            txt.setOpaque(false);
+            txt.setLayout(new BoxLayout(txt, BoxLayout.Y_AXIS));
+            txt.add(head);
+            txt.add(Box.createVerticalStrut(2));
+            txt.add(desc);
+            cell.add(left, BorderLayout.WEST);
+            cell.add(txt, BorderLayout.CENTER);
+            row.add(cell);
+        }
+        card.add(row, BorderLayout.CENTER);
+        card.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+        card.setPreferredSize(new Dimension(100, 150));
+        return card;
+    }
+
     // ------------------------------------------------------------ hero
     private JComponent hero() {
-        RoundedPanel p = new RoundedPanel(new BorderLayout(), 26, Theme.SIDEBAR);
+        RoundedPanel p = new RoundedPanel(new BorderLayout(), 34, Theme.SIDEBAR).stroke(Theme.SIDEBAR_2);
         p.setBorder(BorderFactory.createEmptyBorder(26, 32, 26, 32));
         p.setPreferredSize(new Dimension(100, 130));
         p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
@@ -78,9 +174,9 @@ public class DashboardPanel extends JPanel {
         JPanel text = new JPanel();
         text.setOpaque(false);
         text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
-        text.add(Ui.label("Selamat datang di TourneyHub", new java.awt.Font(Theme.FAMILY, java.awt.Font.BOLD, 26), Color.WHITE));
+        text.add(Ui.label((auth.isAdmin() ? "Halo, Admin " : "Halo, ") + auth.current().getFullName(), new java.awt.Font(Theme.FAMILY, java.awt.Font.BOLD, 26), Color.WHITE));
         text.add(Box.createVerticalStrut(6));
-        text.add(Ui.label("Pusat pengelolaan kompetisi futsal, tim peserta, dan pendaftaran dalam satu aplikasi.",
+        text.add(Ui.label(auth.isAdmin() ? "Pusat pengelolaan kompetisi futsal, tim peserta, pendaftaran, dan skor." : "Daftarkan tim Anda, unggah bukti pembayaran, lalu pantau jadwal dan skor.",
                 Theme.BASE, new Color(0xDCE5EA)));
         p.add(text, BorderLayout.CENTER);
         p.add(Ui.label(Validator.pretty(LocalDate.now()), Theme.H2, Color.WHITE), BorderLayout.EAST);
@@ -101,20 +197,31 @@ public class DashboardPanel extends JPanel {
         }
         row.add(statCard("Total Turnamen", String.valueOf(tournaments.findAll().size()), Theme.ACCENT));
         row.add(statCard("Turnamen Dibuka", String.valueOf(open), Theme.ACCENT));
-        row.add(statCard("Tim Terdaftar", String.valueOf(teams.findAll().size()), Theme.SIDEBAR));
-        row.add(statCard("Pemasukan (Pembayaran Lunas)", Validator.rupiah(registrations.totalRevenue()), Theme.WARN));
+        if (auth.isAdmin()) {
+            row.add(statCard("Tim Terdaftar", String.valueOf(teams.findAll().size()), Theme.SIDEBAR));
+            row.add(statCard("Pemasukan Lunas", Validator.rupiah(registrations.totalRevenue()), Theme.WARN));
+        } else {
+            int mine = 0, paid = 0;
+            for (Registration r : registrations.findAll()) {
+                if (Registration.DIBATALKAN.equals(r.getPaymentStatus())) continue;
+                mine++;
+                if (Registration.LUNAS.equals(r.getPaymentStatus())) paid++;
+            }
+            row.add(statCard("Pendaftaran Saya", String.valueOf(mine), Theme.SIDEBAR));
+            row.add(statCard("Sudah Lunas", String.valueOf(paid), Theme.OK));
+        }
         return row;
     }
 
     private JComponent statCard(String title, String value, Color tone) {
-        RoundedPanel c = new RoundedPanel(new BorderLayout(), 20, Theme.CARD);
-        c.setBorder(BorderFactory.createEmptyBorder(18, 22, 16, 22));
+        RoundedPanel c = new RoundedPanel(new BorderLayout(), 30, Theme.CARD);
+        c.setBorder(BorderFactory.createEmptyBorder(18, 20, 16, 14));
         JPanel box = new JPanel();
         box.setOpaque(false);
         box.setLayout(new BoxLayout(box, BoxLayout.Y_AXIS));
         box.add(Ui.label(title.toUpperCase(), Theme.SMALL.deriveFont(java.awt.Font.BOLD), Theme.MUTED));
         box.add(Box.createVerticalStrut(8));
-        JLabel num = Ui.label(value, value.length() > 9 ? Theme.H1 : Theme.BIG_NUM, Theme.TEXT);
+        JLabel num = Ui.label(value, value.length() > 7 ? Theme.display(24f) : Theme.BIG_NUM, Theme.TEXT);
         box.add(num);
         c.add(box, BorderLayout.CENTER);
         c.add(new Accent(tone), BorderLayout.SOUTH);
@@ -193,7 +300,7 @@ public class DashboardPanel extends JPanel {
 
     // ------------------------------------------------------------ pendaftaran terbaru
     private JComponent recentCard() {
-        RoundedPanel card = listCard("Pendaftaran Terbaru");
+        RoundedPanel card = listCard(auth.isAdmin() ? "Pendaftaran Terbaru" : "Pendaftaran Saya");
         JPanel list = (JPanel) card.getClientProperty("list");
 
         List<Registration> all = registrations.findAll();
@@ -222,7 +329,7 @@ public class DashboardPanel extends JPanel {
 
     // ------------------------------------------------------------ util
     private RoundedPanel listCard(String title) {
-        RoundedPanel card = new RoundedPanel(new BorderLayout(0, 14), 22, Theme.CARD);
+        RoundedPanel card = new RoundedPanel(new BorderLayout(0, 14), 32, Theme.CARD);
         card.setBorder(BorderFactory.createEmptyBorder(20, 24, 16, 24));
         card.add(Ui.label(title, Theme.H2, Theme.TEXT), BorderLayout.NORTH);
         JPanel list = new JPanel();

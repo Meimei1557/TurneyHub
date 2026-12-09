@@ -1,5 +1,6 @@
 package tourneyhub.view.ui;
 
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -10,11 +11,14 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import javax.swing.JButton;
 
-/** Tombol datar membulat dengan efek hover. */
+/**
+ * Tombol berbentuk pil dengan garis tebal 2 px dan teks tebal berkontras tinggi.
+ * PRIMARY = oranye (teks biru tua), GHOST = putih bergaris, DANGER = merah.
+ */
 public class FlatButton extends JButton {
     private static final long serialVersionUID = 1L;
 
-    public enum Kind { PRIMARY, DANGER, GHOST }
+    public enum Kind { PRIMARY, GHOST, DANGER }
 
     private final Kind kind;
     private boolean hover;
@@ -23,7 +27,6 @@ public class FlatButton extends JButton {
         super(text);
         this.kind = kind;
         setFont(Theme.BOLD);
-        setForeground(Color.WHITE);
         setFocusPainted(false);
         setBorderPainted(false);
         setContentAreaFilled(false);
@@ -38,7 +41,7 @@ public class FlatButton extends JButton {
     @Override
     public Dimension getPreferredSize() {
         FontMetrics fm = getFontMetrics(getFont());
-        return new Dimension(fm.stringWidth(getText()) + 36, 38);
+        return new Dimension(fm.stringWidth(getText()) + 44, 42);
     }
 
     @Override
@@ -46,20 +49,37 @@ public class FlatButton extends JButton {
         Graphics2D g2 = (Graphics2D) g.create();
         Theme.antialias(g2);
         int w = getWidth(), h = getHeight();
-        Color fill;
+        Color fill, line, text;
+        boolean on = isEnabled();
         switch (kind) {
-            case DANGER: fill = hover ? Theme.DANGER.darker() : Theme.DANGER; break;
-            case GHOST: fill = hover ? Theme.CARD_ALT : Theme.CARD; break;
-            default: fill = hover ? Theme.ACCENT.darker() : Theme.ACCENT;
+            case GHOST:
+                fill = hover && on ? Theme.CARD_ALT : Theme.CARD;
+                line = Theme.SIDEBAR;
+                text = Theme.SIDEBAR;
+                break;
+            case DANGER:
+                fill = hover && on ? Theme.DANGER.darker() : Theme.DANGER;
+                line = Theme.DANGER.darker().darker();
+                text = Color.WHITE;
+                break;
+            default:
+                fill = hover && on ? new Color(0xFFA24D) : Theme.ACCENT;
+                line = Theme.ACCENT_D;
+                text = Theme.SIDEBAR;
         }
+        if (!on) {
+            fill = new Color(0xE3E8EC);
+            line = new Color(0xB4C0C8);
+            text = new Color(0x6B7A85);
+        }
+        float s = Theme.STROKE;
         g2.setColor(fill);
-        g2.fillRoundRect(0, 0, w - 1, h - 1, 12, 12);
-        if (kind == Kind.GHOST) {
-            g2.setColor(Theme.BORDER);
-            g2.drawRoundRect(0, 0, w - 1, h - 1, 14, 14);
-        }
+        g2.fillRoundRect(0, 0, w - 1, h - 1, h, h);
+        g2.setStroke(new BasicStroke(s));
+        g2.setColor(line);
+        g2.drawRoundRect(1, 1, w - 3, h - 3, h - 2, h - 2);
         g2.setFont(getFont());
-        g2.setColor(kind == Kind.GHOST ? Theme.TEXT : Color.WHITE);
+        g2.setColor(text);
         FontMetrics fm = g2.getFontMetrics();
         int x = (w - fm.stringWidth(getText())) / 2;
         int y = (h - fm.getHeight()) / 2 + fm.getAscent();

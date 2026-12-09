@@ -11,6 +11,16 @@ public class Tournament {
     private String location;
     private int quota;
     private long fee;
+    /** Tahap turnamen: Pendaftaran -> Berlangsung -> Selesai (diatur Admin). */
+    private String phase = PENDAFTARAN;
+
+    public static final String PENDAFTARAN = "Pendaftaran";
+    public static final String BERLANGSUNG = "Berlangsung";
+    public static final String SELESAI = "Selesai";
+    public static final String[] PHASES = { PENDAFTARAN, BERLANGSUNG, SELESAI };
+
+    public String getPhase() { return phase; }
+    public void setPhase(String phase) { this.phase = phase == null || phase.isEmpty() ? PENDAFTARAN : phase; }
 
     public Tournament() { }
 

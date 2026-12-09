@@ -20,17 +20,20 @@ public class TournamentPanel extends BaseCrudPanel {
     private final JTextField fLocation = Ui.field();
     private final JTextField fQuota = Ui.field();
     private final JTextField fFee = Ui.field();
+    private final javax.swing.JComboBox<String> fPhase = Ui.combo();
 
-    public TournamentPanel(TournamentController controller) {
+    public TournamentPanel(TournamentController controller, boolean admin) {
         super("Turnamen", "Kelola kompetisi futsal, lokasi, kuota tim, dan biaya pendaftaran.",
                 new String[] { "ID", "Nama Turnamen", "Cabang", "Tanggal", "Terisi", "Biaya", "Status" });
         this.controller = controller;
         init();
+        if (!admin) setReadOnly();
     }
 
     @Override
     protected void buildForm() {
         for (String g : GAMES) fGame.addItem(g);
+        for (String p : tourneyhub.model.Tournament.PHASES) fPhase.addItem(p);
         setFormHint("Format tanggal: yyyy-MM-dd");
         addField("Nama turnamen", fName);
         addField("Cabang olahraga", fGame);
@@ -38,6 +41,7 @@ public class TournamentPanel extends BaseCrudPanel {
         addField("Lokasi", fLocation);
         addField("Kuota tim", fQuota);
         addField("Biaya pendaftaran (Rp)", fFee);
+        addField("Tahap turnamen (Pendaftaran / Berlangsung / Selesai)", fPhase);
         clearFields();
     }
 
@@ -76,6 +80,7 @@ public class TournamentPanel extends BaseCrudPanel {
         fLocation.setText(t.getLocation());
         fQuota.setText(String.valueOf(t.getQuota()));
         fFee.setText(String.valueOf(t.getFee()));
+        fPhase.setSelectedItem(t.getPhase());
     }
 
     @Override
@@ -86,6 +91,7 @@ public class TournamentPanel extends BaseCrudPanel {
         fLocation.setText("");
         fQuota.setText("16");
         fFee.setText("0");
+        fPhase.setSelectedIndex(0);
     }
 
     @Override
@@ -93,10 +99,10 @@ public class TournamentPanel extends BaseCrudPanel {
         String game = "Futsal";
         if (id == null) {
             controller.create(fName.getText(), game, fDate.getText(), fLocation.getText(),
-                    fQuota.getText(), fFee.getText());
+                    fQuota.getText(), fFee.getText(), (String) fPhase.getSelectedItem());
         } else {
             controller.update(id, fName.getText(), game, fDate.getText(), fLocation.getText(),
-                    fQuota.getText(), fFee.getText());
+                    fQuota.getText(), fFee.getText(), (String) fPhase.getSelectedItem());
         }
     }
 

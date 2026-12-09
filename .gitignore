@@ -1,1 +1,22 @@
-/TourneyHub/dist/
+
+# Build output
+/build/
+/dist/
+
+# NetBeans private settings
+/nbproject/private/
+
+# Local database configuration
+/db.properties
+
+# Temporary files
+*.class
+*.log
+
+# IDE files
+.idea/
+*.iml
+
+# Operating system
+.DS_Store
+Thumbs.db

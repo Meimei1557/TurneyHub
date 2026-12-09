@@ -20,6 +20,14 @@ public final class Validator {
         return value.trim();
     }
 
+    /** Membatasi panjang teks agar sesuai kolom database dan tidak membanjiri aplikasi. */
+    public static String limit(String value, String label, int max) throws ValidationException {
+        if (value != null && value.length() > max) {
+            throw new ValidationException(label + " maksimal " + max + " karakter.");
+        }
+        return value;
+    }
+
     public static int positiveInt(String value, String label) throws ValidationException {
         String v = required(value, label);
         try {
